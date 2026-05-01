@@ -1,0 +1,189 @@
+Necesito varios cambios importantes en el gameplay, físicas, audio y flujo de partida estilo Smash.
+
+---
+
+1. ELIMINAR FREEZEOS AL GOLPEAR
+
+---
+
+PROBLEMA:
+Cuando un personaje golpea a otro, el juego se frena o se siente trabado.
+
+SOLUCIÓN:
+
+* Eliminar cualquier pausa, freeze o delay al impactar
+* No usar "hit stop" o dejarlo en 0
+* No bloquear el game loop
+* Evitar cálculos pesados en el momento del golpe
+* No cargar animaciones o assets en tiempo real durante combate
+
+OBJETIVO:
+Que todo sea completamente fluido al pegar
+
+---
+
+2. MOVIMIENTO DEBAJO DE LA ISLA
+
+---
+
+* Los personajes deben poder caer por debajo de la isla
+* Poder moverse libremente por abajo
+* Poder pasar de izquierda a derecha por debajo del mapa
+
+IMPORTANTE:
+
+* Todo lo que sea “aire” o fondo NO debe tener colisión
+
+---
+
+3. COLISIONES DEL MAPA (ESTILO SMASH)
+
+---
+
+* SOLO deben tener colisión las partes sólidas de la isla:
+
+  * Suelo principal
+  * Plataformas visibles
+  * Rocas y base de la isla (si son sólidas visualmente)
+
+* TODO lo que sea fondo o aire:
+
+  * NO debe tener colisión
+  * El jugador debe poder atravesarlo
+
+OBJETIVO:
+Que el mapa funcione como Smash: plataformas sólidas + aire atravesable
+
+---
+
+4. ELIMINAR SONIDO DE MUERTE BUGUEADO
+
+---
+
+PROBLEMA:
+El sonido de muerte se bugea, entra en loop y satura el audio.
+
+SOLUCIÓN:
+
+* Eliminar completamente el sonido de muerte
+  o
+* Asegurar que:
+
+  * Se reproduzca UNA sola vez
+  * No se repita en loop
+  * Se detenga correctamente
+
+OBJETIVO:
+Evitar saturación de audio y bugs
+
+---
+
+5. SISTEMA DE INICIO DE PARTIDA (COUNTDOWN)
+
+---
+
+Al comenzar la partida:
+
+* Bloquear controles de todos los personajes
+
+* Mostrar en pantalla:
+
+  "3"
+  "2"
+  "1"
+  "READY"
+
+* Cada número debe durar ~1 segundo
+
+Después de "READY":
+
+* Activar controles
+* Comenzar la partida
+
+Ejemplo de lógica:
+
+gameState = "countdown"
+countdown = 3
+
+Cada segundo:
+countdown--
+
+Cuando countdown llegue a 0:
+mostrar "READY"
+después de 1 segundo:
+gameState = "playing"
+
+OBJETIVO:
+Inicio ordenado y estilo Smash
+
+---
+
+6. CONDICIÓN DE VICTORIA (SIN EMPATE)
+
+---
+
+* Eliminar completamente el empate
+* NO reiniciar la partida automáticamente
+
+La partida debe continuar hasta que:
+→ Solo quede 1 jugador con vidas > 0
+
+Ejemplo:
+
+let alivePlayers = players.filter(p => p.lives > 0);
+
+if (alivePlayers.length === 1) {
+let winner = alivePlayers[0];
+gameOver = true;
+mostrarMensaje("Victoria de " + winner.name);
+}
+
+---
+
+7. IA DE LOS CPU (QUE PELEEN)
+
+---
+
+Los CPU deben:
+
+* Detectar otros jugadores
+* Elegir objetivo
+* Moverse hacia él
+* Atacar cuando estén cerca
+* Saltar si es necesario
+
+Ejemplo base:
+
+function updateCPU(cpu) {
+if (cpu.lives <= 0) return;
+
+```
+let targets = players.filter(p => p !== cpu && p.lives > 0);
+if (targets.length === 0) return;
+
+let target = getClosest(cpu, targets);
+
+if (target.x < cpu.x) cpu.moveLeft();
+if (target.x > cpu.x) cpu.moveRight();
+
+if (target.y < cpu.y && Math.random() < 0.02) {
+    cpu.jump();
+}
+
+let distance = Math.abs(target.x - cpu.x);
+if (distance < 50 && Math.random() < 0.1) {
+    cpu.attack();
+}
+```
+
+}
+
+OBJETIVO FINAL:
+
+* Combate fluido sin freezes
+* Mapa con colisiones correctas tipo Smash
+* Movimiento libre por debajo del escenario
+* Sin bugs de audio
+* Inicio con countdown 3-2-1-READY
+* Sin empates, con victoria clara
+* CPU activos que peleen entre sí y contra el jugador
